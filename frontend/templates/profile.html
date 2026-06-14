@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<h1>Профиль</h1>
+
+{% if user.avatar_path %}
+    <img src="{{ user.avatar_path.url }}" alt="Аватар" width="120">
+{% endif %}
+<p>ФИО: {{ user.full_name }}</p>
+<p>Логин: {{ user.username }}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="avatar" accept="image/png, image/jpeg">
+    <button type="submit">Обновить аватар</button>
+</form>
+
+<h2>Мои бронирования</h2>
+{% for booking in bookings %}
+    <div>
+        <p>Номер №{{ booking.room.room_number }} ({{ booking.room.get_type_display }})</p>
+        <p>{{ booking.check_in_date }} — {{ booking.check_out_date }}</p>
+        <p>Итого: {{ booking.total_price }}</p>
+        <p>Статус: {{ booking.get_status_display }}</p>
+
+        {% if booking.status == 'active' %}
+            <form method="post" action="{% url 'cancel_booking' booking.id %}">
+                {% csrf_token %}
+                <button type="submit">Отменить</button>
+            </form>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>У вас пока нет бронирований.</p>
+{% endfor %}
+{% endblock %}

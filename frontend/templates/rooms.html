@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Номера{% endblock %}
+
+{% block content %}
+<h1>Номера</h1>
+
+<form method="get">
+    <select name="type">
+        <option value="">Все типы</option>
+        {% for value, label in room_types %}
+            <option value="{{ value }}" {% if selected_type == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="number" name="capacity" min="1" placeholder="Вместимость" value="{{ selected_capacity }}">
+
+    <select name="sort">
+        <option value="">Без сортировки</option>
+        <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+        <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+    </select>
+
+    <button type="submit">Применить</button>
+</form>
+
+{% for room in rooms %}
+    <div>
+        {% if room.image_path %}
+            <img src="media/{{room.image_path }}" alt="Номер {{ room.room_number }}" width="200">
+        {% endif %}
+        <h2>№{{ room.room_number }} — {{ room.get_type_display }}</h2>
+        <p>{{ room.description }}</p>
+        <p>Вместимость: {{ room.capacity }} чел.</p>
+        <p>Цена за ночь: {{ room.price_per_night }}</p>
+
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'book_room' room.id %}">
+                {% csrf_token %}
+                <label>Заезд: <input type="date" name="check_in_date" min="{{ today }}" required></label>
+                <label>Выезд: <input type="date" name="check_out_date" min="{{ today }}" required></label>
+                <button type="submit">Забронировать</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Войдите, чтобы забронировать</a></p>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Номера не найдены.</p>
+{% endfor %}
+{% endblock %}
