@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}Номера{% endblock %}
-
+<link rel="stylesheet" href="{% static 'css/rooms.css' %}">
 {% block content %}
 <h1>Номера</h1>
 
@@ -28,7 +28,7 @@
 {% for room in rooms %}
     <div>
         {% if room.image_path %}
-            <img src="media/{{room.image_path }}" alt="Номер {{ room.room_number }}" width="200">
+            <img src="/media/{{ room.image_path }}" alt="Номер {{ room.room_number }}" width="200">
         {% endif %}
         <h2>№{{ room.room_number }} — {{ room.get_type_display }}</h2>
         <p>{{ room.description }}</p>

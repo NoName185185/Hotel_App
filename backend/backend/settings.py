@@ -129,4 +129,4 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [ROOT_DIR / 'frontend' / 'static']
 
 MEDIA_URL = 'media/'
-MEDIA_ROOT = ROOT_DIR / 'media'
+MEDIA_ROOT = ROOT_DIR / 'frontend' / 'media'
